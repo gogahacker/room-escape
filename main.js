@@ -46,7 +46,8 @@ renderer.setPixelRatio(
 );
 
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;\nrenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.25;
@@ -54,6 +55,45 @@ renderer.toneMappingExposure = 1.25;
 game.prepend(renderer.domElement);
 
 // ======================================
+
+function makeSurfaceTexture(kind, base, accent, repeatX, repeatY) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, 512, 512);
+  if (kind === 'plaster') {
+    for (let i = 0; i < 6000; i++) {
+      const a = Math.random() * 0.1;
+      ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,230,195,${a})` : `rgba(20,12,8,${a})`;
+      const s = Math.random() * 2.5 + 0.4;
+      ctx.fillRect(Math.random() * 512, Math.random() * 512, s, s);
+    }
+  } else {
+    const plank = kind === 'floor' ? 64 : 128;
+    for (let y = 0; y < 512; y += plank) {
+      ctx.fillStyle = accent;
+      ctx.fillRect(0, y, 512, 2);
+      for (let i = 0; i < 140; i++) {
+        const yy = y + Math.random() * plank;
+        ctx.strokeStyle = Math.random() > 0.5 ? 'rgba(235,190,135,.10)' : 'rgba(12,7,4,.13)';
+        ctx.lineWidth = Math.random() * 2 + 0.4;
+        const x = Math.random() * 512;
+        ctx.beginPath();
+        ctx.moveTo(x, yy);
+        ctx.lineTo(x + 18 + Math.random() * 95, yy + (Math.random() - .5) * 3);
+        ctx.stroke();
+      }
+    }
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeatX, repeatY);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+  return texture;
+}
+
 // MATERIALS
 // ======================================
 
@@ -63,16 +103,19 @@ const woodTexture = makeSurfaceTexture('wood', '#604027', '#382316', 2, 1);
 
 const materials = {
   wall: new THREE.MeshStandardMaterial({
-    color: 0x494039,
-    roughness: 0.95
+    color: 0xffffff,
+    map: wallTexture,
+    roughness: 0.98
   }),
   floor: new THREE.MeshStandardMaterial({
-    color: 0x30251e,
+    color: 0xffffff,
+    map: floorTexture,
     roughness: 0.9
   }),
   wood: new THREE.MeshStandardMaterial({
-    color: 0x503522,
-    roughness: 0.75
+    color: 0xffffff,
+    map: woodTexture,
+    roughness: 0.78
   }),
   darkWood: new THREE.MeshStandardMaterial({
     color: 0x302017,
@@ -107,6 +150,8 @@ function box(name, x, y, z, sx, sy, sz, material, options = {}) {
   );
 
   mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
   mesh.name = name;
   mesh.userData.interactive = options.interactive || false;
   mesh.userData.description = options.description || name;
@@ -135,6 +180,8 @@ function cylinder(x, y, z, radius, height, material) {
     material
   );
   mesh.position.set(x, y, z);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
   scene.add(mesh);
   return mesh;
 }
@@ -318,8 +365,10 @@ function createRoom() {
 
   // Central light
   const mainLight = new THREE.PointLight(
-    0xffc98c, 28, 13, 2
+    0xffc98c, 30, 13, 2
   );
+  mainLight.castShadow = true;
+  mainLight.shadow.mapSize.set(512, 512);
   mainLight.position.set(0, 2.75, 0);
   scene.add(mainLight);
 
@@ -332,6 +381,39 @@ function createRoom() {
 
   // Ambient light
   scene.add(new THREE.HemisphereLight(0xc9d8e8, 0x39271b, 1.25));\n  scene.add(new THREE.AmbientLight(0xb2a28b, 0.45));
+
+
+  // Visual upgrade: room trim, beams, rug and furniture detailing
+  for (const x of [-4.86, 4.86]) {
+    box('wooden skirting', x, 0.16, 0, 0.07, 0.28, 9.5, materials.darkWood, { collision: false });
+    box('wall trim', x, 1.35, 0, 0.06, 0.045, 9.5, materials.wood, { collision: false });
+  }
+  for (const z of [-4.84, 4.82]) {
+    box('wooden skirting', 0, 0.16, z, 9.5, 0.28, 0.07, materials.darkWood, { collision: false });
+  }
+  for (const x of [-3.3, 0, 3.3]) {
+    box('ceiling beam', x, 3.02, 0, 0.16, 0.18, 9.5, materials.darkWood, { collision: false });
+  }
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.1),
+    new THREE.MeshStandardMaterial({ color: 0x594337, roughness: 1 }));
+  rug.rotation.x = -Math.PI / 2;
+  rug.position.set(0, 0.012, 0.55);
+  scene.add(rug);
+  for (const x of [-0.62, 0.62]) {
+    box('door upper inset', x, 1.55, 4.845, 0.9, 0.78, 0.035, materials.wood, { collision: false });
+    box('door lower inset', x, 0.58, 4.845, 0.9, 0.58, 0.035, materials.wood, { collision: false });
+  }
+  box('bed headboard', 2.6, 1.0, 2.28, 2.45, 0.82, 0.16, materials.darkWood, { collision: false });
+  box('bed blanket', 2.6, 0.81, 1.72, 2.15, 0.1, 0.92, materials.fabric, { collision: false });
+  box('desk drawer trim', -2.6, 0.79, -0.43, 1.75, 0.07, 0.06, materials.wood, { collision: false });
+  cylinder(0, 2.94, 0, 0.035, 0.34, materials.metal);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.3, 20, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x98754e, roughness: 0.75, side: THREE.DoubleSide }));
+  shade.position.set(0, 2.72, 0);
+  scene.add(shade);
+  const lampGlow = new THREE.PointLight(0xffbd78, 30, 10, 2);
+  lampGlow.position.set(0, 2.55, 0);
+  scene.add(lampGlow);
 
   return door;
 }
