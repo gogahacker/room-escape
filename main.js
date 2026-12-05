@@ -787,4 +787,5 @@ function animate(time) {
 }
 
 updateCamera();
+window.__gameBooted = true;
 requestAnimationFrame(animate);
