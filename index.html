@@ -77,6 +77,30 @@
 
   </div>
 
-  <script type="module" src="./main.js?v=4"></script>
+  <script>
+    // Early touch/click fallback: records the start request even if the module is delayed.
+    window.__gameStartRequested = false;
+    const startButtonFallback = document.getElementById('start-button');
+    startButtonFallback.addEventListener('click', function () {
+      window.__gameStartRequested = true;
+      startButtonFallback.textContent = 'ЗАПУСК...';
+      window.setTimeout(function () {
+        if (!window.__gameBooted) {
+          const note = document.querySelector('.small-text');
+          if (note) note.textContent = 'Игра не загрузилась. Проверь подключение и обнови страницу.';
+          startButtonFallback.textContent = 'ОШИБКА ЗАГРУЗКИ';
+        }
+      }, 6000);
+    });
+    window.addEventListener('error', function (event) {
+      const note = document.querySelector('.small-text');
+      if (note) note.textContent = 'Ошибка загрузки игры: ' + (event.message || 'неизвестная ошибка');
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+      const note = document.querySelector('.small-text');
+      if (note) note.textContent = 'Ошибка модуля игры: ' + String(event.reason || 'неизвестная ошибка');
+    });
+  </script>
+  <script type="module" src="./main.js?v=5"></script>
 </body>
 </html>
