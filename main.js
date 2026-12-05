@@ -380,7 +380,8 @@ function createRoom() {
   scene.add(sideLight);
 
   // Ambient light
-  scene.add(new THREE.HemisphereLight(0xc9d8e8, 0x39271b, 1.25));\n  scene.add(new THREE.AmbientLight(0xb2a28b, 0.45));
+  scene.add(new THREE.HemisphereLight(0xc9d8e8, 0x39271b, 1.25));
+  scene.add(new THREE.AmbientLight(0xb2a28b, 0.45));
 
 
   // Visual upgrade: room trim, beams, rug and furniture detailing
