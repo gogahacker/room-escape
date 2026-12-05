@@ -36,17 +36,17 @@ const camera = new THREE.PerspectiveCamera(
 camera.position.set(0, 1.65, 3.8);
 
 const renderer = new THREE.WebGLRenderer({
-  antialias: false,
+  antialias: true,
   powerPreference: 'low-power',
   alpha: false
 });
 
 renderer.setPixelRatio(
-  Math.min(window.devicePixelRatio || 1, 1.5)
+  Math.min(window.devicePixelRatio || 1, 1.35)
 );
 
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = false;
+renderer.shadowMap.enabled = true;\nrenderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.25;
@@ -56,6 +56,10 @@ game.prepend(renderer.domElement);
 // ======================================
 // MATERIALS
 // ======================================
+
+const wallTexture = makeSurfaceTexture('plaster', '#51443a', '#3e332b', 2, 1);
+const floorTexture = makeSurfaceTexture('floor', '#38271d', '#24180f', 3, 3);
+const woodTexture = makeSurfaceTexture('wood', '#604027', '#382316', 2, 1);
 
 const materials = {
   wall: new THREE.MeshStandardMaterial({
@@ -327,7 +331,7 @@ function createRoom() {
   scene.add(sideLight);
 
   // Ambient light
-  scene.add(new THREE.AmbientLight(0xb2a28b, 1.0));
+  scene.add(new THREE.HemisphereLight(0xc9d8e8, 0x39271b, 1.25));\n  scene.add(new THREE.AmbientLight(0xb2a28b, 0.45));
 
   return door;
 }
