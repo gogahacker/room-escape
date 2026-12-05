@@ -333,3 +333,25 @@ button:active { transform: scale(.96); }
   background: linear-gradient(135deg, #806044, #493321);
   min-width: 130px;
 }
+
+
+/* STAGE 3 — inventory and puzzle feedback */
+#inventory {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: 42%;
+  padding: 9px 13px;
+  border: 1px solid rgba(220, 190, 150, .24);
+  border-radius: 4px;
+  background: rgba(15, 12, 9, .72);
+  color: #e5cfad;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(7px);
+}
+#info-text { color: #eadcc6; }
