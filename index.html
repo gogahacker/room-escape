@@ -12,7 +12,7 @@
 
   <title>THE LAST ROOM</title>
 
-  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=3">
   <script type="importmap">
   {
     "imports": {
@@ -43,6 +43,7 @@
       <div id="message">Исследуй комнату</div>
 
       <div id="object-label"></div>
+      <div id="inventory">ИНВЕНТАРЬ: пусто</div>
 
       <div class="controls">
         <div class="left-controls">
@@ -101,6 +102,6 @@
       if (note) note.textContent = 'Ошибка модуля игры: ' + String(event.reason || 'неизвестная ошибка');
     });
   </script>
-  <script type="module" src="./main.js?v=5"></script>
+  <script type="module" src="./main.js?v=6"></script>
 </body>
 </html>
