@@ -14,6 +14,10 @@ const message = document.getElementById('message');
 const objectLabel = document.getElementById('object-label');
 const infoPanel = document.getElementById('info-panel');
 const infoText = document.getElementById('info-text');
+const inventoryLabel = document.getElementById('inventory');
+
+let hasBrassKey = false;
+let doorOpened = false;
 
 let started = false;
 let paused = false;
@@ -675,10 +679,32 @@ function findTarget() {
 }
 
 function interact() {
-  if (!targetObject || paused) return;
+  if (!targetObject || paused || !infoPanel.classList.contains('hidden')) return;
 
-  infoText.textContent =
-    targetObject.userData.description;
+  if (targetObject.name === 'Выдвижной ящик') {
+    if (!hasBrassKey) {
+      hasBrassKey = true;
+      inventoryLabel.textContent = 'ИНВЕНТАРЬ: 🗝 латунный ключ';
+      message.textContent = 'Найден латунный ключ';
+      infoText.textContent = 'Внутри ящика лежал старый латунный ключ. Забираю его. Возможно, он подходит к двери.';
+    } else {
+      infoText.textContent = 'Пустой ящик. Здесь больше ничего нет.';
+    }
+  } else if (targetObject.name === 'Закрытая дверь') {
+    if (!hasBrassKey) {
+      message.textContent = 'Дверь заперта';
+      infoText.textContent = 'На замке необычная скважина. Нужен ключ. Стоит внимательно осмотреть стол и его ящики.';
+    } else if (!doorOpened) {
+      doorOpened = true;
+      door.rotation.y = -Math.PI / 2;
+      message.textContent = 'Дверь открыта';
+      infoText.textContent = 'Ключ подошёл. Дверь медленно открывается... Ты нашёл выход из THE LAST ROOM. Но что ждёт за порогом?';
+    } else {
+      infoText.textContent = 'Дверь открыта. Путь наружу свободен.';
+    }
+  } else {
+    infoText.textContent = targetObject.userData.description;
+  }
 
   infoPanel.classList.remove('hidden');
 }
